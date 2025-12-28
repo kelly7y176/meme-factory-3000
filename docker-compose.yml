@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # 1. n8n 服務：自動化工作流程核心
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n-meme-workflow
+    restart: always
+    env_file:
+      - .env
+    ports:
+      # n8n 介面端口。 (主機 5888 -> 容器 5678)
+      - "5888:5678"
+    environment:
+      # 👇 將所有環境變數標準化為列表形式 (全部以 '-' 開頭)
+      - N8N_HOST=0.0.0.0 # 建議使用 0.0.0.0 確保容器網路可訪問
+      - N8N_PROTOCOL=http
+      - NODE_ENV=production
+      # 允許自訂程式碼節點使用外部模組
+      - NODE_FUNCTION_ALLOW_EXTERNAL=fs,os,path,jimp,canvas,pydantic,pillow
+      # 讓 n8n 在啟動時自動安裝 jimp
+      - N8N_ADDITIONAL_PACKAGES=jimp
+      - N8N_USER_MANAGEMENT_DISABLED=true
+    volumes:
+      - ./n8n_data:/home/node/.n8n
+
+  # 2. Ollama 服務
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama-ai-models
+    restart: always
+    ports:
+      # Ollama API 端口 (主機 11435 -> 容器 11434)
+      - "11435:11434"
+    volumes:
+      - ./ollama_models:/root/.ollama
+
+networks:
+  default:
+    name: meme-factory-network

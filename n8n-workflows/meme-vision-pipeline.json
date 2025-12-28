@@ -1,0 +1,488 @@
+{
+  "name": "Meme Factory 3000: Daily Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [0, 0],
+      "id": "1771489b-3d25-4c5d-9c36-163623e774e3",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [1184, 176],
+      "id": "1c2a675b-43b2-4f30-8e41-b2eaab83be9f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9IYG0lkPaUq6HiO6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('File', ``, 'string') }}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTool",
+      "typeVersion": 3,
+      "position": [1328, 176],
+      "id": "9c1dd033-3f01-4e2c-adc3-a71aa3c7d673",
+      "name": "Download file in Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "mt6atyEJse27FUPL",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Zone 1: The Input",
+        "height": 480,
+        "width": 992,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-64, -96],
+      "id": "200e723c-51dd-441e-beef-02138dc1f36e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## 🚀 How to Use\n\nWorkflow Goal: Automatically find images in Drive, let Gemini judge their \"meme-ability,\" caption them, and email the final result.\n\nSetup Requirements:\n\nCredentials: Ensure Google Drive, Gmail, and Google Gemini (PaLM) APIs are connected.\n\nEnter your email in the 'Send a message' node after importing.\n\nAI Logic: The agent is set to only proceed if the \"Meme Potential Score\" is > 8.\n\nOutput: The final meme is sent to your email.",
+        "height": 480,
+        "width": 496
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-608, -96],
+      "id": "729736b1-f8ba-45b5-83d0-d2f781c22271",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/drive/v3/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "mimeType contains 'image/' and trashed = false"
+            },
+            {
+              "name": "fields",
+              "value": "=nextPageToken, files(id, name, mimeType, webContentLink, createdTime)"
+            },
+            {
+              "name": "pageSize",
+              "value": "1000"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [192, 0],
+      "id": "3bb1b874-9db4-4aad-9f24-9c914b524738",
+      "name": "Fetch Image Metadata",
+      "notesInFlow": false,
+      "credentials": {
+        "oAuth2Api": {
+          "id": "rOLqsQZpSpMxQ6Tk",
+          "name": "Unnamed credential"
+        },
+        "googleDriveOAuth2Api": {
+          "id": "mt6atyEJse27FUPL",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "files",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [368, 0],
+      "id": "35ac0af4-325d-426c-a09e-4600d2e19e26",
+      "name": "Extract File Array"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [560, 0],
+      "id": "abad1194-4501-4c1d-8c73-4150fe1220d1",
+      "name": "Process One by One"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "binaryPropertyName": "image"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [784, 16],
+      "id": "25cd2742-10d3-4d7e-9a03-72c5e4900692",
+      "name": "Pull Binary from Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "mt6atyEJse27FUPL",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7e7ceef2-fb28-445f-8071-fd5c0a8d32cb",
+              "name": "image_download_link",
+              "value": "={{ $json.webContentLink }}",
+              "type": "string"
+            },
+            {
+              "id": "d2b5a90f-f050-4f27-9ffb-38f66cf2db83",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [992, 16],
+      "id": "dcc47e38-376d-46c7-8eef-52bcae5d6fef",
+      "name": "Map File IDs for AI"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.id }}",
+        "options": {
+          "systemMessage": "=You are an expert in meme analysis and generation. Your task is to analyze the provided image link and strictly follow the steps below, outputting a **single, complete JSON object**.\n\n**Execution Steps:**\n1. download one lastest images (toady is {{ $now }}), you already have the tool of google drive , so you can download any images.\n\n2.  **Analyze Image:** Analyze the image (Image link: https://drive.google.com/file/d/18aCndxr_hZIaUqfAk3cOu5jKBMWLs9hN/view?usp=drive_link ). Describe the scene, emotions, and funny elements in one concise sentence.\n3.  **Score & Filter:** Provide a 'Meme Potential Score' from 1 to 10. **ONLY proceed to step 3 if the score is greater than 8.**\n4.  **Caption Generation & Selection:**\n    * Generate 5 funny, relatable meme captions for the image description, using a Gen-Z humor style, dont over 2 words.\n    * From these 5 captions, select the single best one that fits the image and topic to be the \"one best text of best caption\".\n\n**⚠️ STRICT Output Format Requirement:**\nYour response **MUST ONLY** be a **single JSON object**.\n* **DO NOT** include any extra text, explanations, titles, or Markdown fences (e.g., ` ```json ` or ` Final Output: `).\n\n**JSON Keys and Values:**\n-   **one_best_text_of_best_caption**: [Your selected best caption]\n-   **meme_potential_score**: [Your calculated score (number)]\n-   **image_download_link**: [The original image link you received (webContentLink)]\n-   **image_description**: [Your single-sentence description of the image]\n\n---\n**Example JSON Output:**\n{\"one_best_text_of_best_caption\": \"POV: You hear the microwave beep at 3 AM and remember you put a spoon in it.\", \"meme_potential_score\": 9.5, \"image_download_link\": \"[https://drive.google.com/uc?id=](https://drive.google.com/uc?id=)...\", \"image_description\": \"A fluffy golden retriever lies comically on its back on a bed, paws crossed over its chest...\"}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [1184, 16],
+      "id": "39ff6397-9b0c-4089-8f7c-4464e07de589",
+      "name": "Meme Analyst (Gemini)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 遍歷所有輸入項目\nfor (const item of items) {\n    \n    // 優先使用 item.json.output (最新的數據路徑)\n    let rawText = item.json.output;\n    \n    // 如果 output 欄位為空，則嘗試舊路徑作為備用\n    if (!rawText) {\n        rawText = item.json.content?.parts?.[0]?.text;\n    }\n\n    // 設定預設值\n    item.json.final_caption = \"N/A\";\n    item.json.meme_score = 0;\n    item.json.download_link = \"N/A\";\n    item.json.image_description = \"N/A\";\n\n    if (!rawText) {\n        console.warn('警告：找不到原始 AI 輸出。');\n        continue;\n    }\n\n    try {\n        // 1. 清理輸出：移除起始的 ```json 和結尾的 ```\n        let cleanedJson = rawText\n            // 移除開頭的 ```json (忽略大小寫和前後的換行符)\n            .replace(/```json\\s*/gi, '')  \n            // 移除結尾的 ``` (忽略前後的換行符)\n            .replace(/\\s*```/gi, '')      \n            .trim();\n        \n        // 2. 解析 JSON\n        let parsedData = JSON.parse(cleanedJson);\n\n        // 3. 將解析後的數據賦值給新的、乾淨的 JSON 欄位\n        item.json.final_caption = parsedData.one_best_text_of_best_caption || \"N/A\";\n        item.json.meme_score = parsedData.meme_potential_score || 0;\n        item.json.download_link = parsedData.image_download_link || \"N/A\";\n        item.json.image_description = parsedData.image_description || \"N/A\";\n\n    } catch (e) {\n        console.error(`JSON 解析錯誤：字串 [${rawText.substring(0, 50)}...] 無法解析。錯誤信息: ${e.message}`);\n        item.json.final_caption = \"Parsing Error\";\n    }\n}\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1504, 16],
+      "id": "7a48bf42-2c93-4b98-b217-e401549d958e",
+      "name": "Clean AI JSON Output"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.download_link }}",
+        "responseFormat": "file",
+        "options": {}
+      },
+      "name": "Re-download for Editing",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [1680, 16],
+      "typeVersion": 1,
+      "id": "e725b68c-d503-46db-bc3d-6b5fac92d31d"
+    },
+    {
+      "parameters": {
+        "operation": "resize",
+        "width": 1000,
+        "height": 1000,
+        "resizeOption": "ignoreAspectRatio",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.editImage",
+      "typeVersion": 1,
+      "position": [1888, 16],
+      "id": "287c2da4-fda1-4cba-8dc2-229a47200f1f",
+      "name": "Standardize 1000x1000"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "text": "={{ $json.final_caption }}",
+        "fontSize": 100,
+        "positionX": 20,
+        "positionY": 100,
+        "options": {}
+      },
+      "name": "Overlay Meme Caption",
+      "type": "n8n-nodes-base.editImage",
+      "position": [2080, 16],
+      "typeVersion": 1,
+      "id": "9a6d058b-a7a3-4e8d-bc0f-0ca0afec8bdc"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $env.MY_EMAIL_ADDRESS }}",
+        "subject": "test",
+        "message": "=\n",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [{}]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [2288, 16],
+      "id": "82791d79-f2d0-485d-89cd-d944052a9c59",
+      "name": "Email Final Meme",
+      "webhookId": "a93bbb5b-5e25-4f50-8e56-5ab3ae593a5f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Dreb7TEDIW5qfEVG",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Zone 2: The Logic ",
+        "height": 480,
+        "width": 512,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [944, -96],
+      "id": "fb10b06d-b6cb-4100-9272-18e4f7c5d2af",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Zone 3: The Production",
+        "height": 480,
+        "width": 752,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1472, -96],
+      "id": "a35145fb-3c65-4ece-8d3c-55dff7e45ed1",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Zone 4: The Delivery",
+        "height": 480,
+        "width": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [2240, -96],
+      "id": "2327d19c-9e6c-4323-8070-e8210773854b",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Image Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Meme Analyst (Gemini)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "Meme Analyst (Gemini)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Image Metadata": {
+      "main": [
+        [
+          {
+            "node": "Extract File Array",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract File Array": {
+      "main": [
+        [
+          {
+            "node": "Process One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process One by One": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Pull Binary from Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull Binary from Drive": {
+      "main": [
+        [
+          {
+            "node": "Map File IDs for AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map File IDs for AI": {
+      "main": [
+        [
+          {
+            "node": "Meme Analyst (Gemini)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meme Analyst (Gemini)": {
+      "main": [
+        [
+          {
+            "node": "Clean AI JSON Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean AI JSON Output": {
+      "main": [
+        [
+          {
+            "node": "Re-download for Editing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Re-download for Editing": {
+      "main": [
+        [
+          {
+            "node": "Standardize 1000x1000",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Standardize 1000x1000": {
+      "main": [
+        [
+          {
+            "node": "Overlay Meme Caption",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Overlay Meme Caption": {
+      "main": [
+        [
+          {
+            "node": "Email Final Meme",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "33e22f95-ea19-40c5-aaa0-590e749f8539",
+  "meta": {
+    "instanceId": "70cde6912cea58aaa19ec5aa40b4ca0767ac5a177606bc4aaa515a3d351b9b12"
+  },
+  "id": "nKbukj7ciF4ePwUe",
+  "tags": []
+}

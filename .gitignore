@@ -1,0 +1,14 @@
+# 敏感檔案
+.env
+.DS_Store
+
+# n8n 資料
+n8n_data/
+*.sqlite
+
+# 大型 AI 模型
+ollama_models/
+
+# 暫存與日誌
+*.log
+tmp/
